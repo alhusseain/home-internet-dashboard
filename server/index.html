@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home internet usage</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f5;--surface:#fff;--ink:#191919;--ink2:#666;--line:#e4e4e2;--bar:#257de0;--wash:#eef4fc;--q0:#84b9f3;--q1:#519ced;--q2:#2370cd;--q3:#1757ac;--q4:#0e3d7e;--qx:#b9b9b6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--bar:#338ced;--wash:#1d2937;--q0:#1757ac;--q1:#2370cd;--q2:#338ced;--q3:#6aabf1;--q4:#b6d5f8;--qx:#6b6b6b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 2px}h3{font-size:13px;font-weight:600;margin:14px 0 4px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 10px}
+.top,.filters,.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top{justify-content:space-between;margin-bottom:12px}
+.tabs{border-bottom:1px solid var(--line);margin-bottom:14px;gap:2px;flex-wrap:nowrap;overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink2);padding:8px 14px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--bar);font-weight:600}
+.filters{margin-bottom:14px}
+button,select,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 12px;min-height:36px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--ink2)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;margin-bottom:12px}
+.grid{display:grid;gap:0 12px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.gd{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.k{color:var(--ink2);font-size:13px}.v{font-size:24px;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
+.row{display:grid;grid-template-columns:minmax(90px,36%) 1fr 74px;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:4px 6px;border-radius:6px;min-height:32px}
+button.row:hover,.row[aria-pressed=true]{background:var(--wash)}
+.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.b{text-align:right;font-variant-numeric:tabular-nums}
+.wide .row{grid-template-columns:minmax(120px,52%) 1fr 78px}.day>:nth-child(4){padding-left:14px}.track{height:13px;display:block}.fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.day{grid-template-columns:104px minmax(80px,1fr) 74px minmax(90px,22%) minmax(90px,22%)}.head{color:var(--ink2);font-size:13px;min-height:0}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0}.meter div{height:100%;background:var(--bar)}
+.found{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 14px;margin:6px 0 0;padding:0;list-style:none}
+.found button{border:0;width:100%;text-align:left;padding:7px 8px}.found button:hover{background:var(--wash)}.found b{display:block}.found span{color:var(--ink2);font-size:13px}
+svg{display:block;width:100%}svg text{fill:var(--ink2);font-size:12px}.hit{fill:transparent}.hit:hover{fill:var(--wash)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:13px;display:none;z-index:9;white-space:pre-line;max-width:290px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--ink2);font-weight:500;font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.matrix{border-collapse:separate;border-spacing:2px}.matrix td,.matrix th{border:0;border-radius:4px;padding:6px 8px}.matrix td.num{min-width:74px}
+.heat{display:grid;grid-template-columns:40px repeat(24,minmax(20px,1fr));gap:2px;min-width:620px}.heat span{font-size:12px;color:var(--ink2);align-self:center}.heat i{height:24px;border-radius:3px;background:var(--line)}
+form.line{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:8px 0}form.line label{display:grid;gap:3px;font-size:13px;color:var(--ink2)}form.line label input{color:var(--ink);width:170px}
+.empty{color:var(--ink2);padding:14px 0}.dev h2{font-size:17px}.link{border:0;background:none;color:var(--ink2);text-decoration:underline;padding:6px 0;font-size:13px}
+@media(max-width:860px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:600px){.day{grid-template-columns:96px 1fr 66px}.day>:nth-child(n+4){display:none}.gd{grid-template-columns:1fr}.v{font-size:20px}.card{padding:13px}.found{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:13px;color:var(--ink2)}.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.blk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.blk>div{flex:1 1 230px;min-width:0;overflow-wrap:anywhere}.blk .sub{margin:2px 0 0}.blk select{max-width:210px}
+.lim{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;font-size:13px;color:var(--ink2)}.lim select,td select{color:var(--ink);padding:4px 8px}td select{min-height:32px}
+.mix{display:flex;gap:2px;height:13px;min-width:90px}.mix i{border-radius:2px;min-width:2px}td.pick{padding:0}td.pick button{border:0;background:none;padding:7px 8px;text-align:left;width:100%;color:inherit;border-radius:6px}tr:hover td.pick button{text-decoration:underline}
+#t-apps td,#t-apps th,#t-websites td,#t-websites th{white-space:nowrap}.ah{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}.ah h2{font-size:20px;margin:0}
+</style></head><body><main>
+<div class="top"><h1>Home internet usage</h1><span class="sub" id="state" role="status" style="margin:0">Loading…</span></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="filters" id="filters"><span id="periods" style="display:contents"></span><select id="device" aria-label="Device"></select><button id="oneday" hidden></button><button id="clear" hidden></button></div>
+
+<section id="t-overview">
+ <div class="grid g4" id="tiles"></div>
+ <div class="card"><h2>What stands out</h2><ul class="found" id="found"></ul></div>
+ <div class="grid g2">
+  <div class="card"><h2>Right now</h2><p class="sub" id="nowS"></p><div id="now"></div></div>
+  <div class="card"><h2>Monthly allowance</h2><div id="allow"></div></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h2>Who uses the most</h2><p class="sub">Click a device to see only that one.</p><div id="who"></div></div>
+  <div class="card"><h2 id="whatT"></h2><p class="sub">Click an app to see when it was used.</p><div id="what"></div><button class="link" id="full" hidden></button></div>
+ </div>
+ <div class="card"><h2 id="whenT"></h2><p class="sub" id="whenS"></p><div id="when"></div></div>
+ <div class="card"><h2 id="daysT"></h2><p class="sub">Newest first. Click a day to see its details.</p><div id="days"></div></div>
+</section>
+<section id="t-devices" hidden><div class="card" id="defaults"></div><div class="grid gd" id="cards"></div></section>
+<section id="t-patterns" hidden>
+ <div class="card"><h2>Who uses what</h2><p class="sub">Darker blue means more. The ten biggest apps.</p><div class="scroll" id="matrix"></div></div>
+ <div class="card"><h2 id="heatT"></h2><p class="sub" id="heatS"></p><div class="scroll"><div class="heat" id="heat" aria-hidden="true"></div></div></div>
+ <div class="grid g2">
+  <div class="card"><h2>Type of use</h2><p class="sub">Apps grouped by what they are for.</p><div id="cats"></div></div>
+  <div class="card"><h2>What changed</h2><p class="sub" id="chgS"></p><div class="scroll" id="chg"></div></div>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h2>While you sleep</h2><p class="sub">Used between 1 and 6 AM, when it is mostly automatic.</p><div id="night"></div></div>
+  <div class="card"><h2>Biggest uploads</h2><p class="sub">Backups, sent videos, cameras and calls.</p><div id="ups" class="wide"></div></div>
+ </div>
+</section>
+<section id="t-apps" hidden>
+ <div id="a-list" class="card"><div class="top"><div><h2>Apps</h2><p class="sub" style="margin:0">Click an app to see who used it, when and how.</p></div>
+ <div class="filters" style="margin:0"><input id="find" type="search" placeholder="Search apps" aria-label="Search apps"><button id="csv">Download as CSV</button></div></div>
+ <div class="scroll"><table><thead><tr><th>App</th><th>Type</th><th>Used most by</th><th class="num">Time in use</th><th class="num">Download</th><th class="num">Upload</th><th class="num">Total</th></tr></thead><tbody id="apps"></tbody></table></div><p class="sub" id="more"></p></div>
+ <div id="a-one" hidden>
+  <div class="ah"><button id="back">‹ All apps</button><h2 id="oneT"></h2><span class="k" id="oneS"></span><button class="link" id="oneSites"></button><button class="link" id="oneBlock"></button></div>
+  <div class="grid g4" id="oneTiles"></div>
+  <div class="card"><h2>Who used it</h2><p class="sub" id="oneWhoS"></p><div class="scroll" id="oneWho"></div><p class="sub" id="oneLimS" style="margin:10px 0 0"></p></div>
+  <div class="card"><h2 id="oneLvT"></h2><p class="sub" id="oneLvS"></p><div class="legend" id="oneKey"></div><div id="oneLv"></div></div>
+  <div class="card" id="oneDayC"><h2>Time of day</h2><p class="sub">All days in this period added together, in the same colours as above.</p><div id="oneDay"></div></div>
+  <div class="card"><h2>Data used</h2><p class="sub" id="oneUseS"></p><div id="oneUse"></div></div>
+  <div class="card"><h2>Worth knowing</h2><ul class="found" id="oneFacts"></ul></div>
+  <div class="card"><h2>Each time it was used</h2><p class="sub">Newest first. A break of over 5 minutes starts a new line.</p><div class="scroll" id="oneList"></div></div>
+ </div>
+</section>
+<section id="t-websites" hidden>
+ <div class="card"><div class="top"><div><h2 id="sitesT">Websites</h2><p class="sub" style="margin:0" id="sitesS"></p></div>
+ <div class="filters" style="margin:0"><input id="sfind" type="search" placeholder="Search websites" aria-label="Search websites"><label class="k"><input id="sads" type="checkbox" style="min-height:0;vertical-align:-2px"> Show ads and trackers too</label></div></div>
+ <div id="sitePick"></div>
+ <div class="scroll"><table><thead><tr><th>Website</th><th>App</th><th>Used most by</th><th class="num">Connections</th><th class="num">Download</th><th class="num">Upload</th><th class="num">Total</th><th>Last time</th></tr></thead><tbody id="sites"></tbody></table></div><p class="sub" id="sitesM"></p></div>
+ <datalist id="appNames"></datalist>
+</section>
+<section id="t-blocking" hidden>
+ <div class="card" id="net"><h2>Restrict the internet of a device</h2><p class="sub">Off stops everything on it, also a VPN. A slower speed is for all its downloads together. It starts within about 10 seconds. The home network itself keeps working.</p>
+ <form class="line" id="fnet"><label>Device<select name="dev" data-limit="net"></select></label><label>Internet<select name="level" data-limit="net"></select></label>
+  <label>When<select name="when" data-limit="net"><option value="">All the time</option><option value="hours">Every day between</option></select></label><label hidden>From<input type="time" name="from" value="23:00" data-limit="net"></label><label hidden>To<input type="time" name="to" value="07:00" data-limit="net"></label><button>Restrict</button></form>
+ <p class="sub" style="margin:0">Mobile data gets around it. If you switch off the device you are using now, this page may stop opening on it; undo it from another one.</p><div id="netList" style="margin-top:10px"></div></div>
+ <div class="card"><h2>Block an app or website</h2><p class="sub">Choose the app, such as TikTok, to close the app and its websites. A website closes only that site. It starts within about 10 seconds, also for what is open now.</p>
+ <form class="line" id="fblock"><label>App or website<input name="what" list="blockNames" maxlength="253" autocomplete="off" placeholder="TikTok or example.com" style="width:240px" required data-limit="block"></label><label>On<select name="dev" data-limit="block"></select></label><button>Block</button></form>
+ <p class="sub" style="margin:0">Blocking Google, Apple or Microsoft also breaks parts of other apps. A VPN or mobile data gets around any block.</p></div>
+ <div class="card"><h2>Blocked now</h2><div id="blocked"></div></div>
+ <datalist id="blockNames"></datalist>
+</section>
+<section id="t-settings" hidden>
+ <div class="card"><h2>Monthly allowance</h2><p class="sub">Your provider's own figure makes this accurate, because it includes what was used before the server started counting.</p>
+ <form class="line" id="fallow"><label>Allowance in GB<input name="allowance" type="number" min="0" max="100000" step="any" required></label><label>Renews on day of the month<input name="renew" type="number" min="1" max="31" required></label><label>Used so far, from your provider (optional)<input name="used" type="number" min="0" max="100000" step="any"></label><button>Save</button></form></div>
+ <div class="card"><h2>Device names</h2><p class="sub">Names are found automatically where possible. Yours always wins.</p><div id="names"></div></div>
+ <div class="card"><h2>Websites</h2><p class="sub">Which websites each device opens: the site only, such as bbc.co.uk, never the page. Kept for 30 days and shown only on this dashboard. It covers everyone at home, so let them know. Turning it off also deletes every website recorded so far; apps are still counted.</p><button id="siteSwitch"></button></div>
+</section>
+</main><div id="tip"></div>
+<script>
+const $=i=>document.getElementById(i),H=36e5,DAY=24*H,GB=1e9;
+let tab='overview',period='today',dev='',svc='',D=null,L={days:[],settings:{}},N=null,picked=null,A=null,allRuns=false;
+const OTHER='Other websites and apps';
+const TABS={overview:'Overview',devices:'Devices',patterns:'Patterns',apps:'Apps',websites:'Websites',blocking:'Blocking',settings:'Settings'};
+let B=null,W=null,site='',allSites=false;
+const P={today:'Today',yesterday:'Yesterday',week:'Last 7 days',month:'This month',d30:'Last 30 days'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const size=b=>b>=1e9?(b/1e9).toFixed(b<1e10?2:1)+' GB':b>=1e6?(b/1e6).toFixed(b<1e7?1:0)+' MB':b>0?Math.max(1,Math.round(b/1e3))+' KB':'0';
+const pct=(a,b)=>b?(100*a/b<1&&a?'<1':Math.round(100*a/b))+'%':'0%';
+const name=d=>{const x=(D&&D.devices[d])||{};return x.name||x.host||(x.ip?'Device '+x.ip:d)};
+const add=(o,k,v)=>o.set(k,(o.get(k)||0)+v),rank=o=>[...o].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+const sum=(rows,f,v=r=>r[2]+r[3])=>{const o=new Map;for(const r of rows)add(o,f(r),v(r));return rank(o)};
+const total=l=>l.reduce((a,x)=>a+x[1],0);
+const clock=h=>new Date(2020,0,1,h).toLocaleTimeString([],{hour:'numeric'});
+const dayOf=n=>{const u=new Date(n*DAY);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate())};
+const dayName=t=>t.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+const midnight=(n=0)=>{const d=new Date;d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d};
+function range(){const m=midnight(),to=midnight(1);if(period==='day'){const e=new Date(picked);e.setDate(e.getDate()+1);return[picked,e]}
+ return{today:[m,to],yesterday:[midnight(-1),m],week:[midnight(-6),to],d30:[midnight(-29),to],month:[new Date(m.getFullYear(),m.getMonth(),1),to]}[period]}
+// the period before this one, cut to the same elapsed time so that a half-finished day is compared fairly
+function before(){const[a,b]=range(),done=Math.min(b,Date.now()+H)-a,p=new Date(a);if(period==='month')p.setMonth(p.getMonth()-1);else p.setDate(p.getDate()-Math.round((b-a)/DAY));return[p,new Date(+p+done)]}
+const priorWord=()=>({today:'yesterday by this time',yesterday:'the day before',day:'the day before',week:'the 7 days before',month:'last month by this time',d30:'the 30 days before'})[period];
+const canCompare=()=>D.first!=null&&D.first*H<=+before()[0];
+function change(now,old){if(!canCompare())return'';if(!old)return now?'Nothing '+priorWord():'';const c=(now-old)/old;return Math.abs(c)<.05?'About the same as '+priorWord():(c>0?'▲ ':'▼ ')+(c>9.99?Math.round(c+1)+' times':Math.round(Math.abs(c)*100)+'%'+(c>0?' more':' less'))+(c>9.99?' ':' than ')+priorWord()}
+function tip(e,text){const t=$('tip');t.textContent=text;t.style.display='block';const r=e.currentTarget.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top;
+ t.style.left=Math.max(6,Math.min(x+12,innerWidth-t.offsetWidth-8))+'px';t.style.top=(y-t.offsetHeight-10<6?y+18:y-t.offsetHeight-10)+'px'}
+const hide=()=>$('tip').style.display='none';
+function hover(e,f){e.onpointermove=ev=>tip(ev,f());e.onpointerleave=hide;e.onfocus=ev=>tip(ev,f());e.onblur=hide}
+const nothing=(x='No traffic recorded in this period.')=>el('div','empty',x);
+function bars(box,list,{label=k=>k,chosen,pick,more,limit=10,fmt=size,empty}={}){box.replaceChildren();if(!list.length)return box.append(nothing(empty));const all=total(list),max=list[0][1];
+ for(const[k,v]of list.slice(0,limit)){const b=el(pick?'button':'div','row'),t=el('span','track'),f=el('div','fill');f.style.width=v/max*100+'%';t.append(f);b.append(el('span','n',label(k)),t,el('span','b',fmt(v)));
+  if(pick){b.setAttribute('aria-pressed',k===chosen);b.onclick=()=>{hide();pick(k===chosen?'':k)}}
+  hover(b,()=>`${label(k)}\n${more?more(k)+'\n':''}${pct(v,all)} of what is shown`);box.append(b)}
+ if(list.length>limit)box.append(el('p','sub',`${list.length-limit} more, ${fmt(total(list.slice(limit)))} together`))}
+const NS='http://www.w3.org/2000/svg';
+function columns(box,b,{h=200,axis=true,label,every=70,rate=1}={}){const max=Math.max(0,...b.map(x=>x.d+x.u));if(!max)return box.replaceChildren(nothing());
+ const w=box.clientWidth||320,Lf=axis?62:0,B=axis?24:2,T=8,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('height',h);s.setAttribute('role','img');s.setAttribute('aria-label',`Usage over time, highest ${size(max/rate)}`);
+ const put=(n,a,x)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+ const top0=max/rate,u=top0>=1e9?1e9:top0>=1e6?1e6:1e3,m=top0/u,p=10**Math.floor(Math.log10(m)),step=[.25,.5,1,2,2.5,5].map(x=>x*p).find(q=>m/q<=4)||5*p,top=axis?Math.ceil(m/step-1e-9)*step:m;
+ const y=v=>h-B-v/rate/u/top*(h-B-T),cw=(w-Lf)/b.length,bw=Math.min(24,Math.max(1.5,cw-2));
+ if(axis)for(let v=0;v<=top+1e-9;v+=step){const yy=y(v*u*rate);put('line',{x1:Lf,x2:w,y1:yy,y2:yy,stroke:'var(--line)'});put('text',{x:Lf-8,y:yy+4,'text-anchor':'end'},+v.toFixed(2)+({1e9:' GB',1e6:' MB',1e3:' KB'})[u])}
+ const n=Math.ceil(b.length/((w-Lf)/every));
+ b.forEach((x,i)=>{const cx=Lf+cw*(i+.5),v=x.d+x.u;hover(put('rect',{x:Lf+cw*i,y:T,width:cw,height:h-B-T,class:'hit'}),()=>`${label(x)}\nDownload ${size(x.d/rate)}${rate>1?'/s':''}\nUpload ${size(x.u/rate)}${rate>1?'/s':''}`);
+  if(v){const yy=y(v),hh=h-B-yy,r=Math.min(4,bw/2,hh);put('path',{d:`M${cx-bw/2} ${h-B}V${yy+r}q0-${r} ${r}-${r}h${bw-2*r}q${r} 0 ${r} ${r}V${h-B}z`,fill:'var(--bar)','pointer-events':'none'})}
+  if(axis&&i%n===0)put('text',{x:cx,y:h-7,'text-anchor':'middle'},label(x))});box.replaceChildren(s)}
+function buckets(who){const[a,z]=range(),hourly=z-a<DAY*1.5,b=[];for(let t=new Date(a);t<z;){b.push({t:new Date(t),d:0,u:0});hourly?t=new Date(+t+H):t.setDate(t.getDate()+1)}
+ for(const[h,d,dn,up]of D.hours){if(who&&d!==who)continue;let i=b.length-1;while(i>0&&+b[i].t>h*H)i--;if(b[i]){b[i].d+=dn;b[i].u+=up}}
+ return{b,hourly,label:x=>hourly?x.t.toLocaleTimeString([],{hour:'numeric'}):x.t.toLocaleDateString([],{day:'numeric',month:'short'})}}
+const hourOf=h=>new Date(h*H).getHours(),isNight=h=>{const x=hourOf(h);return x>=1&&x<6};
+const hoursSum=(who,f=()=>true)=>D.hours.reduce((a,r)=>(!who||r[1]===who)&&f(r[0])?a+r[2]+r[3]:a,0);
+function busiest(who){const o=new Map;for(const[h,d,a,b]of D.hours)if(!who||d===who)add(o,hourOf(h),a+b);const x=rank(o)[0];return x&&{h:x[0],v:x[1]}}
+
+function setTab(k){if(tab==='apps'&&k!=='apps')A=null;tab=k;hide();for(const t in TABS){$('t-'+t).hidden=t!==k}[...$('tabs').children].forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k));$('filters').hidden=k==='settings'||k==='blocking';if(D)draw();if(['apps','websites','blocking','settings'].includes(k)&&D)load(true)}
+function setPeriod(k){period=k;[...$('periods').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));load()}
+function setSvc(k){const re=k!==svc;svc=k;allRuns=false;if(re){if(tab==='apps'){A=null;draw()}load()}}
+function tile(k,v,x){const c=el('div','card');c.append(el('div','k',k),el('div','v',v),el('div','k',x));return c}
+
+function allowance(){const s=L.settings||{};if(!s.allowance)return null;const m=midnight(),day=(y,mo)=>new Date(y,mo,Math.min(s.renew,new Date(y,mo+1,0).getDate()));
+ let a=day(m.getFullYear(),m.getMonth()),z=day(m.getFullYear(),m.getMonth()+1);if(a>m){z=a;a=day(m.getFullYear(),m.getMonth()-1)}
+ const by=new Map;for(const[n,,,x,y]of L.days)add(by,+dayOf(n),x+y);let rec=0;for(const[t,v]of by)if(t>=+a)rec+=v;
+ const based=s.base_hour&&s.base_hour*H>=+a,used=based?s.base_gb*GB+L.since_base:rec,first=D.first*H,full=[...by].filter(([t])=>t<+m&&t>=first&&t>=+midnight(-7)).map(x=>x[1]);
+ const rate=full.length?full.reduce((p,c)=>p+c,0)/full.length:null,left=Math.max(1,Math.round((z-m)/DAY)),cap=s.allowance*GB,free=cap-used,end=rate==null?null:used+Math.max(0,rate-(by.get(+m)||0))+rate*(left-1);
+ return{used,cap,free,left,z,rate,end,based,ndays:full.length,out:rate&&end>cap&&free>0?new Date(+m+free/rate*DAY):null}}
+function drawAllow(){const a=allowance(),box=$('allow');if(!a){const b=el('button','','Set your allowance');b.onclick=()=>setTab('settings');return box.replaceChildren(el('p','sub','Enter your monthly GB to see how much is left, and whether it will last.'),b)}
+ const m=el('div','meter'),f=el('div');f.style.width=Math.min(100,a.used/a.cap*100)+'%';m.append(f);
+ const lines=[a.free<0?`⚠ Over by ${size(-a.free)}.`:`${size(a.free)} left for ${a.left} ${a.left===1?'day':'days'}, until ${dayName(a.z)}.`];
+ if(a.free>0)lines.push(`To make it last, stay under ${size(a.free/a.left)} a day for the whole house.`);
+ if(a.rate!=null)lines.push(a.out?`⚠ At the recent ${size(a.rate)} a day, it runs out around ${dayName(a.out)}.`:a.free>0?`At the recent ${size(a.rate)} a day, you will end at about ${size(a.end)}.`:'');else lines.push('A forecast appears after the first full day.');
+ if(!a.based)lines.push('Counts only what passed through the server. Add your provider\'s figure in Settings to correct it.');
+ box.replaceChildren(el('div','v',`${size(a.used)} of ${size(a.cap)}`),m,...lines.filter(Boolean).map(x=>el('p','k',x)));box.querySelectorAll('p').forEach(p=>p.style.margin='4px 0')}
+
+function findings(){const out=[],T=sum(D.rows,r=>r[0]),all=total(T);if(!all)return[];const say=(b,s,go)=>out.push([b,s,go]);
+ const S=sum(D.rows,r=>r[1]),A=S.filter(x=>x[0]!==OTHER),top=A[0]||S[0],C=sum(D.rows,r=>D.cat[r[1]]),old=new Map,oldD=new Map;for(const[d,s,v]of D.prev){add(old,s,v);add(oldD,d,v)}
+ if(T.length>1){const l=sum(D.rows.filter(r=>r[0]===T[0][0]),r=>r[1]),s=l.find(x=>x[0]!==OTHER)||l[0];say(`${name(T[0][0])} used ${pct(T[0][1],all)} of everything`,`${size(T[0][1])}, mostly ${s[0]} (${size(s[1])}).`,()=>{dev=T[0][0];draw()})}
+ const w=sum(D.rows.filter(r=>r[1]===top[0]),r=>r[0])[0];say(`${top[0]} is the biggest app: ${size(top[1])}`,T.length>1?`${pct(top[1],all)} of the total. ${name(w[0])} used the most of it.`:`${pct(top[1],all)} of the total.`,()=>setSvc(top[0]));
+ const a=allowance();if(a&&a.out)say(`Your allowance may run out around ${dayName(a.out)}`,`That is before it renews on ${dayName(a.z)}.`,()=>{});
+ if(canCompare()){const up=A.map(([s,v])=>[s,v-(old.get(s)||0)]).sort((x,y)=>y[1]-x[1])[0];if(up&&up[1]>5e7&&up[1]>all*.05)say(`${up[0]} grew the most`,`${size(up[1])} more than ${priorWord()}.`,()=>setSvc(up[0]));
+  const du=T.map(([d,v])=>[d,v,oldD.get(d)||0]).filter(x=>x[2]>5e7&&x[1]>2*x[2]).sort((x,y)=>y[1]/y[2]-x[1]/x[2])[0];if(du)say(`${name(du[0])} used ${(du[1]/du[2]).toFixed(1)} times its usual`,`${size(du[1])}, against ${size(du[2])} ${priorWord()}.`,()=>{dev=du[0];draw()})}
+ if(!svc){const n=hoursSum('',isNight),nd=sum(D.hours.filter(r=>isNight(r[0])).map(r=>[r[1],0,r[2],r[3]]),r=>r[0])[0];if(n>5e7&&n>all*.05)say(`${size(n)} was used between 1 and 6 AM`,`Mostly ${name(nd[0])} (${size(nd[1])}). Often updates, backups or autoplay.`,()=>setTab('patterns'));
+  const p=busiest('');if(p)say(`The busiest time is around ${clock(p.h)}`,`${pct(p.v,all)} of the total falls in that hour of the day.`,()=>setTab('patterns'))}
+ const cat=k=>(C.find(x=>x[0]===k)||[0,0])[1];
+ if(cat('Updates and app stores')>1e8)say(`Updates and app stores used ${size(cat('Updates and app stores'))}`,'These can often be set to run less, or at another time.',()=>setTab('patterns'));
+ if(cat('Ads and trackers')>2e7)say(`Ads and trackers used ${size(cat('Ads and trackers'))}`,'An ad blocker could remove most of this.',()=>setTab('patterns'));
+ const u=T.map(([d,v])=>[d,D.rows.reduce((x,r)=>r[0]===d?x+r[3]:x,0),v]).filter(x=>x[1]>2e8&&x[1]/x[2]>.35).sort((x,y)=>y[1]-x[1])[0];if(u)say(`${name(u[0])} uploads a lot: ${size(u[1])}`,'Usually photo backups, a camera, or sending videos.',()=>{dev=u[0];setTab('patterns')});
+ if((Date.now()/H-D.first)>72)for(const[d]of T)if(D.devices[d]&&Date.now()/H-D.devices[d].first<48)say(`New device: ${name(d)}`,`First seen ${dayName(new Date(D.devices[d].first*H))}. Check that you know it.`,()=>{dev=d;draw()});
+ const ni=(S.find(x=>x[0]===OTHER)||[0,0])[1];if(ni>all*.25)say(`${pct(ni,all)} went to other websites and apps`,'These are not in the list of known apps. Click to see which websites they are.',()=>{svc=OTHER;setTab('websites')});
+ return out.slice(0,9)}
+
+const du=(rows,i,k)=>{let d=0,u=0;for(const r of rows)if(r[i]===k){d+=r[2];u+=r[3]}return`Download ${size(d)}\nUpload ${size(u)}`};
+function drawOverview(mine){const who=sum(D.rows,r=>r[0]),what=sum(mine,r=>r[1]),all=total(what),old=D.prev.reduce((a,r)=>!dev||r[0]===dev?a+r[2]:a,0);let d=0,u=0;for(const r of mine){d+=r[2];u+=r[3]}
+ const c=sum(mine,r=>D.cat[r[1]])[0],best=what.find(x=>x[0]!==OTHER)||what[0];
+ $('tiles').replaceChildren(tile(dev?name(dev)+' used':'Total used',size(all),change(all,old)||`${size(d)} down, ${size(u)} up`),tile('Biggest user',who[0]?name(who[0][0]):'None yet',who[0]?`${size(who[0][1])}, ${pct(who[0][1],total(who))} of the house`:''),
+  tile(dev?'Biggest app on it':'Biggest app',best?best[0]:'None yet',best?`${size(best[1])}, ${pct(best[1],all)}`:''),tile('Main type of use',c?c[0]:'None yet',c?`${size(c[1])}, ${pct(c[1],all)}`:''));
+ const f=findings();$('found').replaceChildren(...(f.length?f.map(([b,s,go])=>{const li=el('li'),x=el('button');x.append(el('b','',b),el('span','',s));x.onclick=go;li.append(x);return li}):[nothing()]));
+ drawAllow();drawNow();
+ bars($('who'),who,{label:name,chosen:dev,pick:k=>{dev=k;draw()},more:k=>du(D.rows,0,k)});
+ $('whatT').textContent=dev?'What '+name(dev)+' uses the most':'What uses the most';bars($('what'),what,{chosen:svc,pick:setSvc,more:k=>du(mine,1,k)});$('full').hidden=!svc;$('full').textContent=`Everything about ${svc}: who, when and how`;
+ const w=buckets(dev);$('whenT').textContent='When'+(svc?': '+svc:'')+(dev?', '+name(dev):'');$('whenS').textContent=w.hourly?'Per hour, download and upload':'Per day, download and upload';columns($('when'),w.b,{label:w.label});timeline()}
+function timeline(){const by=new Map;for(const[n,d,s,dn,up]of L.days){if(dev&&d!==dev||svc&&s!==svc)continue;let x=by.get(n);if(!x)by.set(n,x={d:0,u:0,who:new Map,what:new Map});x.d+=dn;x.u+=up;add(x.who,d,dn+up);add(x.what,s,dn+up)}
+ $('daysT').textContent='Day by day'+(svc?': '+svc:'')+(dev?', '+name(dev):'');const box=$('days');if(!by.size)return box.replaceChildren(nothing('No traffic recorded yet.'));
+ const list=[...by].sort((a,b)=>b[0]-a[0]).slice(0,31),max=Math.max(...list.map(x=>x[1].d+x[1].u)),h=el('div','row day head');h.append(el('span','','Day'),el('span','',''),el('span','b','Used'),el('span','','Biggest user'),el('span','','Biggest app'));
+ box.replaceChildren(h,...list.map(([n,x])=>{const t=dayOf(n),v=x.d+x.u,w=rank(x.who)[0]||['',0],l=rank(x.what),s=l.find(y=>y[0]!==OTHER)||l[0]||['',0],b=el('button','row day'),tr=el('span','track'),f=el('div','fill');b.setAttribute('aria-pressed',period==='day'&&+picked===+t);f.style.width=v/max*100+'%';tr.append(f);
+  b.append(el('span','n',dayName(t)),tr,el('span','b',size(v)),el('span','n',name(w[0])),el('span','n',s[0]));hover(b,()=>`${dayName(t)}\nDownload ${size(x.d)}\nUpload ${size(x.u)}\n${name(w[0])}: ${size(w[1])}\n${s[0]}: ${size(s[1])}`);
+  b.onclick=()=>{hide();picked=t;setPeriod('day')};return b}))}
+function drawNow(){if(!N||!D||tab!=='overview')return;const mine=N.speed.filter(r=>!dev||r[0]===dev),by=sum(mine,r=>r[0]+'\n'+r[1],r=>(r[2]+r[3])/N.window),t=total(by),box=$('now');
+ const stale=!N.last||N.now-N.last>300;$('nowS').textContent=stale?'Nothing has passed through the server in the last 5 minutes.':`${size(t)}/s in the last ${N.window} seconds`;
+ const list=el('div','wide'),ch=el('div');box.replaceChildren(list);if(by.length)bars(list,by,{limit:5,label:k=>{const[d,s]=k.split('\n');return dev?s:s+', '+name(d)},fmt:v=>size(v)+'/s'});
+ const last=Math.floor(N.now/60),b=[];for(let i=59;i>=0;i--)b.push({t:last-i,d:0,u:0});for(const[m,d,x,y]of N.minutes)if((!dev||d===dev)&&b[m-last+59]){b[m-last+59].d+=x;b[m-last+59].u+=y}
+ if(b.some(x=>x.d+x.u)){box.append(el('h3','','Last hour, average speed each minute'),ch);columns(ch,b,{h:130,rate:60,every:80,label:x=>new Date(x.t*6e4).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})})}}
+
+const LIM={__proto__:null,YouTube:['YouTube quality',"A limit slows down only YouTube's video on that device. YouTube then lowers the quality by itself, if its quality is set to Auto; a quality picked by hand would pause to load instead. The quality is approximate, the data per hour is a firm maximum."],
+ Facebook:['Facebook videos and photos',"A limit slows down Facebook's videos, Reels and pictures together on that device, because its app gets them from the same servers. The pictures of a page usually still come quickly; posts and messages stay at full speed. Facebook then lowers the video quality by itself. The quality is approximate, the data per hour is a firm maximum. At 360p about one video in five may pause to load."]};
+const own=(d,a)=>D.limit[d]?.[a]||'',house=a=>own('*',a);
+const NET={off:'Off'},netName=l=>NET[l]||`At most ${l} Mbit/s`,at=t=>new Date('2000-01-01T'+t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),netWhen=r=>r.from?`every day from ${at(r.from)} to ${at(r.to)}`:'all the time';
+const netState=d=>{const r=D.internet[d],b=D.limited[d]?.Internet||'';if(!r)return b?'Ending within 10 seconds':'';if(b===r.level)return'On now';if(!r.from)return'Starts within 10 seconds of being online';const n=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:r.zone}),i=r.from<r.to?n>=r.from&&n<r.to:n>=r.from||n<r.to;return i?'Starts within 10 seconds of being online':b?'Ending within 10 seconds':'Not now'};
+const canLimit=d=>D.levels&&D.devices[d]&&!D.me.includes(d);
+function limitBox(d,a){const s=el('select');s.dataset.limit=d;s.dataset.app=a;s.setAttribute('aria-label',`${LIM[a][0]} for ${d==='*'?'every device':name(d)}`);
+ s.append(...(d!=='*'&&house(a)?[new Option(`House default: about ${house(a)}`,''),new Option('No limit','none')]:[new Option('No limit','')]),...Object.entries(D.levels).map(([k,g])=>new Option(`About ${k}, at most ${g.toFixed(g<1?2:1)} GB an hour`,k)));s.value=own(d,a)==='none'&&!house(a)?'':own(d,a);
+ s.onchange=async()=>{s.blur();s.disabled=true;await post('/api/limit',{dev:d,app:a,level:s.value});setTimeout(()=>load(true),12e3)};return s}
+const limitRow=(d,a,...x)=>{const q=el('label','lim'),n=el('span','',LIM[a][0]);n.style.minWidth='7.5em';q.append(n,limitBox(d,a),...x);return q};
+function drawDefaults(){const c=$('defaults');c.hidden=!D.levels;if(c.hidden)return;c.replaceChildren(el('h2','','Limit for every device'),el('p','sub','For all devices at home, also new ones. A device where you choose something else below keeps its own choice.'));
+ for(const a in LIM){const n=Object.keys(D.devices).filter(d=>canLimit(d)&&own(d,a)).length,b=el('button','link',n===1?'1 device has its own choice. Use this for it too':`${n} devices have their own choice. Use this for them too`);b.type='button';b.onclick=()=>post('/api/limit',{dev:'*',app:a,reset:true});c.append(limitRow('*',a),...(n?[b]:[]))}}
+const limitState=(d,w)=>{const o=own(d,w)||house(w),a=o==='none'?'':o,b=D.limited[d]?.[w]||'';return a===b?'':a?(b?'Changing within 10 seconds':'Starts within 10 seconds of being online'):'Ending within 10 seconds'};
+function drawDevices(){drawDefaults();const who=sum(D.rows,r=>r[0]),all=total(who),box=$('cards'),old=new Map,oldS=new Set;for(const[d,s,v]of D.prev){add(old,d,v);oldS.add(d+'\n'+s)}
+ const list=who.filter(x=>!dev||x[0]===dev);box.replaceChildren(...(list.length?[]:[nothing()]));
+ for(const[d,v]of list){const c=el('div','card dev'),rows=D.rows.filter(r=>r[0]===d),S=sum(rows,r=>r[1]),up=rows.reduce((a,r)=>a+r[3],0),b=el('div'),g=el('div'),x=D.devices[d]||{};
+  c.append(el('h2','',name(d)),el('div','v',size(v)),el('div','k',[pct(v,all)+' of the house',svc?'':change(v,old.get(d))].filter(Boolean).join('. ')),el('h3','','What uses the most'),b,el('h3','','When'+(svc?', '+svc+' only':'')),g);box.append(c);
+  bars(b,S,{limit:6,more:k=>du(rows,1,k)});const w=buckets(d);columns(g,w.b,{h:70,axis:false,label:w.label});
+  const facts=[],t=busiest(d),n=hoursSum(d,isNight);if(t&&!svc)facts.push(`Busiest around ${clock(t.h)}.`);if(!svc&&n>v*.05&&n>1e7)facts.push(`${size(n)} between 1 and 6 AM.`);facts.push(`${pct(up,v)} is upload.`);
+  const T=sum(rows,r=>D.cat[r[1]]);if(T[0])facts.push(`Mainly ${T[0][0].toLowerCase()} (${pct(T[0][1],v)}).`);
+  if(canCompare()&&old.get(d)){const nw=S.filter(([s,q])=>q>2e7&&!oldS.has(d+'\n'+s)).slice(0,3).map(q=>q[0]);if(nw.length)facts.push('New compared with '+priorWord()+': '+nw.join(', ')+'.')}
+  if(x.seen)facts.push(`Last active ${new Date(x.seen*1e3).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}.`);
+  if(canLimit(d))for(const a in LIM)c.append(limitRow(d,a,el('span','',limitState(d,a))));
+  if(canLimit(d)){const q=el('div','lim'),n=el('span','','Internet'),k=el('button','link',D.internet[d]?'Change':'Restrict…'),r=D.internet[d];n.style.minWidth='7.5em';k.onclick=()=>toNet(d);q.append(n,el('span','',r?`${netName(r.level)}, ${netWhen(r)}. ${netState(d)}`:netState(d)||'Normal'),k);c.append(q)}
+  const p=el('p','k',facts.join(' '));p.style.margin='10px 0 0';const l=el('button','link','See its timeline and apps');l.onclick=()=>{dev=d;setTab('overview');scrollTo(0,0)};c.append(p,l)}}
+
+const shade=(e,p)=>{e.style.background=`color-mix(in srgb,var(--bar) ${Math.round(p*62)}%,var(--surface))`};
+function drawPatterns(mine){const who=sum(D.rows,r=>r[0]).filter(x=>!dev||x[0]===dev),top=sum(mine,r=>r[1]).slice(0,10);
+ if(!top.length)$('matrix').replaceChildren(nothing());else{const m=new Map;for(const r of mine)add(m,r[0]+'\n'+r[1],r[2]+r[3]);const max=Math.max(...m.values()),t=el('table','matrix'),h=el('tr');h.append(el('th','','App'),...who.map(x=>el('th','num',name(x[0]))));t.append(h);
+  for(const[s]of top){const r=el('tr');r.append(el('td','',s));for(const[d]of who){const v=m.get(d+'\n'+s)||0,c=el('td','num',v?size(v):'');if(v)shade(c,Math.sqrt(v/max));r.append(c)}t.append(r)}$('matrix').replaceChildren(t)}
+ const[a,z]=range(),cnt=Array(7).fill(0);for(const t=new Date(Math.max(a,(D.first||0)*H));t<z&&t<=Date.now();t.setDate(t.getDate()+1))cnt[t.getDay()]++;
+ const g=Array.from({length:7},()=>Array(24).fill(0));for(const[h,d,x,y]of D.hours){if(dev&&d!==dev)continue;const t=new Date(h*H);g[t.getDay()][t.getHours()]+=x+y}
+ g.forEach((r,i)=>r.forEach((v,j)=>r[j]=v/Math.max(1,cnt[i])));const mx=Math.max(...g.flat()),box=$('heat');box.replaceChildren(el('span'));for(let i=0;i<24;i++)box.append(el('span','',i%3?'':clock(i)));
+ let best=[0,0,0];for(const w of[6,0,1,2,3,4,5]){const wd=new Date(2023,0,1+w).toLocaleDateString([],{weekday:'long'});box.append(el('span','',wd.slice(0,3)));for(let i=0;i<24;i++){const c=el('i'),v=g[w][i];if(v>best[0])best=[v,wd,i];if(v)shade(c,.12+1.4*Math.sqrt(v/mx));hover(c,()=>`${wd}, ${clock(i)}\n${size(v)} on average`);box.append(c)}}
+ $('heatT').textContent='Busy hours of the week'+(svc?': '+svc:'')+(dev?', '+name(dev):'');$('heatS').textContent=mx?`Average per hour in the chosen period. The peak is ${best[1]} around ${clock(best[2])}, with ${size(best[0])}. Choose a longer period for a clearer pattern.`:'No traffic recorded in this period.';
+ bars($('cats'),sum(mine,r=>D.cat[r[1]]),{limit:12,more:k=>sum(mine.filter(r=>D.cat[r[1]]===k),r=>r[1]).slice(0,4).map(x=>`${x[0]}: ${size(x[1])}`).join('\n')});
+ if(!canCompare()){$('chgS').textContent='Compares with the period before.';$('chg').replaceChildren(nothing('There is no earlier period to compare with yet.'))}else{$('chgS').textContent='Compared with '+priorWord()+'.';
+  const n=new Map(sum(mine,r=>r[1])),o=new Map;for(const[d,s,v]of D.prev)if(!dev||d===dev)add(o,s,v);const l=[...new Set([...n.keys(),...o.keys()])].map(s=>[s,o.get(s)||0,n.get(s)||0]).sort((x,y)=>Math.abs(y[2]-y[1])-Math.abs(x[2]-x[1])).slice(0,10),t=el('table'),h=el('tr');
+  h.append(el('th','','App'),el('th','num','Before'),el('th','num','Now'),el('th','num','Change'));t.append(h);for(const[s,b,c]of l){const r=el('tr');r.append(el('td','',s),el('td','num',size(b)),el('td','num',size(c)),el('td','num',(c>=b?'▲ ':'▼ ')+size(Math.abs(c-b))));t.append(r)}$('chg').replaceChildren(l.length?t:nothing())}
+ const nt=new Map;for(const[h,d,x,y]of D.hours)if(isNight(h)&&(!dev||d===dev))add(nt,d,x+y);bars($('night'),rank(nt),{label:name,empty:'Nothing was used at night.'});
+ bars($('ups'),sum(mine,r=>r[0]+'\n'+r[1],r=>r[3]),{limit:8,label:k=>{const[d,s]=k.split('\n');return dev?s:s+', '+name(d)}})}
+
+const appRows=mine=>{const f=$('find').value.trim().toLowerCase();return mine.filter(r=>!f||(r[1]+' '+D.cat[r[1]]).toLowerCase().includes(f)).sort((a,b)=>b[2]+b[3]-a[2]-a[3])};
+const chosen=()=>D.rows.filter(r=>!dev||r[0]===dev);
+const dur=s=>{const m=Math.round(s/60);return s<60?'under 1 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?` ${m%60} min`:'')};
+const cell=(t,x,c)=>{const d=el('td',c,x);t.append(d);return d};
+const link=(td,text,go)=>{td.className='pick';const b=el('button','',text);b.onclick=()=>{go();scrollTo(0,0)};td.append(b)};
+function drawApps(){const one=!!svc;$('a-list').hidden=one;$('a-one').hidden=!one;if(one)return drawOne();
+ const rows=appRows(chosen()),T=A&&A.times||{},S=sum(rows,r=>r[1]),time=s=>Object.entries(T[s]||{}).reduce((a,[d,v])=>!dev||d===dev?a+v:a,0);
+ $('apps').replaceChildren(...S.map(([s,v])=>{const t=el('tr'),mine=rows.filter(r=>r[1]===s),w=sum(mine,r=>r[0]),x=time(s);link(cell(t),s,()=>setSvc(s));cell(t,D.cat[s]);
+  cell(t,name(w[0][0])+(w.length>1?`, ${pct(w[0][1],v)}, and ${w.length-1} more`:''));cell(t,x?dur(x):'','num');for(const q of[2,3])cell(t,size(mine.reduce((a,r)=>a+r[q],0)),'num');cell(t,size(v),'num');return t}));
+ $('more').textContent=!S.length?'Nothing matches.':T&&A&&A.since*1e3>+range()[0]?`Time in use is recorded since ${stamp(A.since)}.`:''}
+const stamp=t=>new Date(t*1e3).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+// level colours: five steps for quality, every other step for light, medium and heavy
+const tint=l=>l<0?'var(--qx)':`var(--q${A.video?l:l*2})`,lvName=l=>l<0?(svc==='Stremio'?'Not known':'Too short to tell'):A.levels[l];
+const order=()=>[...A.levels.keys(),-1];
+// the middle one when all known seconds are lined up from lowest to highest
+function middle(use){const n=order().slice(0,-1).map(l=>use.reduce((a,r)=>r[2]===l?a+r[3]:a,0)),all=n.reduce((a,b)=>a+b,0);if(!all)return null;let c=0;return n.findIndex(v=>(c+=v)*2>=all)}
+const secs=use=>use.reduce((a,r)=>a+r[3],0);
+function mix(use){const m=el('div','mix'),all=secs(use);for(const l of order()){const v=use.reduce((a,r)=>r[2]===l?a+r[3]:a,0);if(v){const i=el('i');i.style.cssText=`background:${tint(l)};flex:${v/all}`;hover(i,()=>`${lvName(l)}\n${dur(v)}, ${pct(v,all)}`);m.append(i)}}return m}
+function stacked(box,b,{label,every=70,h=210}){const tot=b.map(x=>[...x.lv.values()].reduce((p,c)=>p+c,0)),max=Math.max(0,...tot);if(!max)return box.replaceChildren(nothing('No use recorded in this period.'));
+ const w=box.clientWidth||320,Lf=62,B=24,T=8,s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('height',h);s.setAttribute('role','img');s.setAttribute('aria-label',`Time in use, highest ${dur(max)}`);
+ const put=(n,a,x)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+ const step=[60,300,600,900,1800,3600,7200,14400,21600,43200,86400,172800,432e3].find(q=>max/q<=4.01)||864e3,top=Math.ceil(max/step-1e-9)*step,y=v=>h-B-v/top*(h-B-T),cw=(w-Lf)/b.length,bw=Math.min(24,Math.max(2,cw-2));
+ for(let v=0;v<=top;v+=step){put('line',{x1:Lf,x2:w,y1:y(v),y2:y(v),stroke:'var(--line)'});put('text',{x:Lf-8,y:y(v)+4,'text-anchor':'end'},v?step<1800||v%3600&&top<=7200?v/60+' min':+(v/3600).toFixed(1)+' h':'0')}
+ const n=Math.ceil(b.length/((w-Lf)/every));
+ b.forEach((x,i)=>{const cx=Lf+cw*(i+.5);hover(put('rect',{x:Lf+cw*i,y:T,width:cw,height:h-B-T,class:'hit'}),()=>[label(x),...(tot[i]?[...order()].reverse().filter(l=>x.lv.get(l)).map(l=>`${lvName(l)}: ${dur(x.lv.get(l))}`):['Not used'])].join('\n'));
+  let c=0;const on=order().filter(l=>x.lv.get(l));on.forEach((l,k)=>{const v=x.lv.get(l),lo=y(c)-(k?2:0),hi=y(c+=v),hh=Math.max(1,lo-hi),last=k===on.length-1,r=last?Math.min(4,bw/2,hh):0;
+   put('path',{d:`M${cx-bw/2} ${hi+hh}V${hi+r}q0-${r} ${r}-${r}h${bw-2*r}q${r} 0 ${r} ${r}V${hi+hh}z`,style:`fill:${tint(l)}`,'pointer-events':'none'})});
+  if(i%n===0)put('text',{x:cx,y:h-7,'text-anchor':'middle'},label(x))});box.replaceChildren(s)}
+const HINT={'Social and chat':'Light is usually reading and chatting, medium photos and short clips, heavy videos.','Calls and meetings':'Light is usually voice only, medium video, heavy HD video or screen sharing.',Music:'Light is about standard sound quality, medium high quality, heavy the best quality or downloads.',Games:'Light is usually playing, heavy downloads and updates.'};
+function drawOne(){$('oneT').textContent=svc;$('oneS').textContent=(D.cat[svc]||'')+(dev?', only '+name(dev):'');const ready=A&&A.app===svc;$('oneTiles').hidden=!ready;document.querySelectorAll('#a-one .card').forEach(x=>x.hidden=!ready);if(!ready)return;
+ const V=A.video,ok=r=>!dev||r[0]===dev,use=A.use.filter(ok),runs=A.sessions.filter(ok),mine=D.rows.filter(r=>r[1]===svc&&ok(r)),who=sum(mine,r=>r[0]),all=total(who),time=secs(use),old=A.prev.filter(ok).reduce((a,r)=>a+r[1],0),mid=middle(use);
+ const known=runs.filter(r=>r[6]!=null),mbit=known.length?known.reduce((a,r)=>a+r[6]*(r[2]-r[1]),0)/known.reduce((a,r)=>a+r[2]-r[1],0):null,late=A.since*1e3>+range()[0],what=V?'quality':'use';
+ const inUse=runs.reduce((a,r)=>a+r[3]+r[4],0),perHour=time>=600?inUse/time*3600:0;
+ $('oneTiles').replaceChildren(tile('Data used',size(all),change(all,old)||`${size(mine.reduce((a,r)=>a+r[2],0))} down, ${size(mine.reduce((a,r)=>a+r[3],0))} up`),tile('Time in use',time?dur(time):'None yet',runs.length?`${runs.length} ${runs.length===1?'time':'times'}, ${dur(time/runs.length)} on average`:''),
+  tile(V?'Average quality, estimated':'Typical use',mid==null?'Not enough yet':lvName(mid),mbit?`${mbit.toFixed(mbit<1?2:1)} Mbit/s on average`:V?'Needs 5 minutes of watching':''),tile('Biggest user',who[0]?name(who[0][0]):'None yet',who[0]?`${size(who[0][1])}, ${pct(who[0][1],all)}`:''));
+ $('oneWhoS').textContent=late?`Time and ${what} are recorded since ${stamp(A.since)}. Data used goes back further.`:'';
+ const t=el('table'),h=el('tr');for(const[x,c]of[['Device'],[V?'Average quality':'Typical use'],['Time in use','num'],['Data used','num'],['Share','num'],['Per hour','num'],[V?'Time at each quality':'Light to heavy'],['Last used'],...(LIM[svc]?[['Video limit']]:[])])h.append(el('th',c||'',x));t.append(h);
+ $('oneSites').textContent=`See the websites in ${svc}`;$('oneBlock').textContent=`Block ${svc}`;$('oneBlock').hidden=svc===OTHER;$('oneLimS').textContent=LIM[svc]?LIM[svc][1]+' You can set one limit for every device under Devices.':'';
+ for(const[d,v]of who){const r=el('tr'),u=use.filter(x=>x[0]===d),q=runs.filter(x=>x[0]===d),z=secs(u),m=middle(u);link(cell(r),name(d),()=>{dev=dev?'':d;draw()});cell(r,m==null?'':lvName(m));cell(r,z?dur(z):'','num');cell(r,size(v),'num');cell(r,pct(v,all),'num');cell(r,z>=600?size(q.reduce((a,x)=>a+x[3]+x[4],0)/z*3600):'','num');const c=cell(r);if(z)c.append(mix(u));cell(r,q[0]?stamp(q[0][2]):'');if(LIM[svc]){const c=cell(r);if(canLimit(d)){c.append(limitBox(d,svc));const w=limitState(d,svc);if(w)c.append(el('div','k',w))}}t.append(r)}
+ $('oneWho').replaceChildren(who.length?t:nothing());
+ $('oneLvT').textContent=V?'Which quality, and when':'How heavily it was used, and when';
+ $('oneLvS').textContent=svc==='Stremio'?'Estimated from how fast the video arrives, as a rough guide. A computer that loads a torrent works ahead, so its speed says nothing; there Stremio itself tells the quality, once a minute. Titles are not recorded.':V?'Estimated from how fast the video arrives, because the video itself is encrypted. '+(A.fitted?'In a test with 24 videos this was exact about two times in three, and at most one step off 97% of the time.':'The limits were tested on YouTube only, so take this as a rough guide.'):'Judged by the amount of data per second. '+(HINT[D.cat[svc]]||'Light is a trickle, heavy is video, big files or downloads.');
+ $('oneKey').replaceChildren(...order().filter(l=>use.some(r=>r[2]===l)).map(l=>{const v=use.reduce((a,r)=>r[2]===l?a+r[3]:a,0),x=el('span','',`${lvName(l)}: ${dur(v)}, ${pct(v,time)}`);x.style.setProperty('--c',tint(l));return x}));
+ const w=buckets(dev);w.b.forEach(x=>x.lv=new Map);for(const[,hr,l,v]of use){let i=w.b.length-1;while(i>0&&+w.b[i].t>hr*H)i--;add(w.b[i].lv,l,v)}stacked($('oneLv'),w.b,{label:w.label});
+ $('oneDayC').hidden=w.hourly||!use.length;if(!w.hourly&&use.length){const b=Array.from({length:24},(_,i)=>({i,lv:new Map}));for(const[,hr,l,v]of use)add(b[hourOf(hr)].lv,l,v);stacked($('oneDay'),b,{label:x=>clock(x.i)})}
+ const g=buckets(dev).b.map(x=>({t:x.t,d:0,u:0}));for(const[hr,d,x,y]of A.hours)if(!dev||d===dev){let i=g.length-1;while(i>0&&+g[i].t>hr*H)i--;g[i].d+=x;g[i].u+=y}$('oneUseS').textContent=w.hourly?'Per hour, download and upload':'Per day, download and upload';columns($('oneUse'),g,{label:w.label});
+ const F=[],fact=(a,b)=>F.push([a,b]),long=[...runs].sort((a,b)=>b[2]-b[1]-a[2]+a[1])[0];
+ if(perHour)fact(`An hour of ${svc} uses about ${size(perHour)}`,(a=>a&&a.free>0?`Your remaining ${size(a.free)} would last about ${Math.round(a.free/perHour)} hours of it.`:'Averaged over all the time it was in use.')(allowance()));
+ if(long&&long[2]-long[1]>=600)fact(`The longest was ${dur(long[2]-long[1])}`,`${name(long[0])}, ${stamp(long[1])}, ${size(long[3]+long[4])}.`);
+ const by=new Map;for(const[,hr,,v]of use)add(by,hourOf(hr),v);const pk=rank(by)[0];if(pk&&time>=1800)fact(`Used most around ${clock(pk[0])}`,`${pct(pk[1],time)} of its time falls in that hour of the day.`);
+ const nt=use.reduce((a,r)=>isNight(r[1])?a+r[3]:a,0);if(nt>=600)fact(`${dur(nt)} was between 1 and 6 AM`,`Mostly ${name(sum(use.filter(r=>isNight(r[1])),r=>r[0],r=>r[3])[0][0])}.`);
+ if(V){const hi=known.filter(r=>r[6]>.65),save=hi.reduce((a,r)=>a+(r[6]-.65)*(r[2]-r[1])*1.25e5,0);if(A.fitted&&save>1e8)fact(`At 480p it would have used about ${size(save)} less`,'You can set a quality limit for each device under "Who used it".');
+  const lv=order().slice(0,-1).reverse().find(l=>use.some(r=>r[2]===l)),top=lv>2&&sum(use.filter(r=>r[2]===lv),r=>r[0],r=>r[3])[0];if(top)fact(`${lvName(lv)} was used for ${dur(sum(use.filter(r=>r[2]===lv),()=>0,r=>r[3])[0][1])}`,`Mostly by ${name(top[0])}.`)}
+ $('oneFacts').replaceChildren(...(F.length?F.map(([a,b])=>{const l=el('li');l.style.padding='7px 8px';l.append(el('b','',a),el('span','',b));return l}):[nothing('This fills in after a while of use.')]));
+ const L=el('table'),hd=el('tr');for(const[x,c]of[['Started'],['Device'],[V?'Quality':'Mostly'],['Length','num'],['Data used','num'],['Speed','num']])hd.append(el('th',c||'',x));L.append(hd);
+ for(const r of runs.slice(0,allRuns?500:12)){const q=el('tr');cell(q,stamp(r[1]));cell(q,name(r[0]));cell(q,lvName(r[5]));cell(q,dur(r[2]-r[1]),'num');cell(q,size(r[3]+r[4]),'num');cell(q,r[6]==null?'':r[6].toFixed(r[6]<1?2:1)+' Mbit/s','num');L.append(q)}
+ $('oneList').replaceChildren(runs.length?L:nothing('No use recorded in this period.'));if(runs.length>12){const b=el('button','link',allRuns?'Show fewer':`Show ${runs.length>500?'the newest 500':'all '+runs.length}`);b.onclick=()=>{allRuns=!allRuns;draw()};$('oneList').append(b)}}
+$('find').oninput=drawApps;
+$('csv').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},[a,b]=range();const t=[['Device','App','Type','Download MB','Upload MB'],...appRows(chosen()).map(r=>[name(r[0]),r[1],D.cat[r[1]],(r[2]/1e6).toFixed(3),(r[3]/1e6).toFixed(3)])].map(r=>r.map(q).join(',')).join('\r\n');
+ const l=el('a'),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;l.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));l.download=`internet-usage-${iso(a)}-to-${iso(new Date(b-1))}.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5e3)};
+
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});$('state').textContent=r.ok?'Saved.':'Not saved. Check what you entered.';if(r.ok)await load(true)};
+function drawSites(){const box=$('sites'),f=$('sfind').value.trim().toLowerCase(),ads=$('sads').checked;$('sitesT').textContent='Websites'+(svc?' in '+svc:'')+(dev?', '+name(dev):'');
+ if(!W)return box.replaceChildren();$('appNames').replaceChildren(...W.apps.map(a=>new Option(a)));
+ $('sitesS').textContent=W.on?'The site only, never the page. Click a website to see who used it, give it to an app, or clear it from the list.':'Websites are not being recorded. You can turn this on in Settings.';
+ const nm=s=>s||'Connections without a name',rows=W.sites.filter(r=>(!dev||r[0]===dev)&&(!svc||r[2]===svc)&&(ads||svc||W.cat[r[2]]!=='Ads and trackers')&&(!f||(nm(r[1])+' '+r[2]).toLowerCase().includes(f))),by=new Map;
+ for(const r of rows){const k=r[1]+'\n'+r[2];if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
+ const t=(l,i)=>l.reduce((a,r)=>a+r[i],0),list=[...by.values()].map(l=>({l,v:t(l,3)+t(l,4),n:t(l,5),last:Math.max(...l.map(r=>r[6]))})).sort((a,b)=>b.v-a.v||b.n-a.n);
+ box.replaceChildren(...list.slice(0,allSites?4000:100).map(({l,v,n,last})=>{const q=el('tr'),[,s,a]=l[0],w=sum(l,r=>r[0],r=>r[3]+r[4]+1);link(cell(q),nm(s),()=>{site=site===s?'':s;drawSites()});cell(q,a);
+  cell(q,name(w[0][0])+(w.length>1?` and ${w.length-1} more`:''));cell(q,n||'','num');cell(q,size(t(l,3)),'num');cell(q,size(t(l,4)),'num');cell(q,size(v),'num');cell(q,stamp(last));return q}));
+ const m=$('sitesM');m.replaceChildren(list.length?(W.since*H>+range()[0]?`Websites are recorded since ${stamp(W.since*3600)}.`:''):(W.on?'Nothing recorded for this choice yet.':''));
+ if(list.length>100){const b=el('button','link',allSites?'Show fewer':`Show all ${list.length}`);b.onclick=()=>{allSites=!allSites;drawSites()};m.append(' ',b)}
+ if(!$('sitePick').contains(document.activeElement))drawSite()}
+function drawSite(){const box=$('sitePick'),l=site&&W?W.sites.filter(r=>r[1]===site):[];if(!l.length)return box.replaceChildren();
+ const c=el('div','card'),t=el('table'),h=el('tr');for(const[x,k]of[['Device'],['Connections','num'],['Data used','num'],['Last time']])h.append(el('th',k||'',x));t.append(h);
+ const by=new Map;for(const r of l){const x=by.get(r[0])||[0,0,0];by.set(r[0],[x[0]+r[5],x[1]+r[3]+r[4],Math.max(x[2],r[6])])}
+ for(const[d,x]of[...by].sort((a,b)=>b[1][1]-a[1][1])){const q=el('tr');cell(q,name(d));cell(q,x[0]||'','num');cell(q,size(x[1]),'num');cell(q,stamp(x[2]));t.append(q)}
+ const fm=el('form','line'),lb=el('label','','Show it as this app'),i=el('input');i.value=W.given[site]||'';i.placeholder=l[0][2];i.maxLength=40;i.setAttribute('list','appNames');i.dataset.limit='site';lb.append(i);fm.append(lb,el('button','','Save'));
+ fm.onsubmit=e=>{e.preventDefault();i.blur();document.activeElement.blur();post('/api/sites',{site,app:i.value})};
+ const x=el('button','link','Close');x.onclick=()=>{site='';drawSites()};c.append(el('h2','',site),t,fm,el('p','sub','From then on its data counts for that app, for every device. Leave it empty to undo.'));
+ const k=el('button','','Clear'+(dev?' for '+name(dev):' from the list')),who=dev;let again=false;k.onclick=async()=>{if(!again){again=true;k.textContent='Click again to delete its records';return}const s=site;site='';k.blur();await post('/api/sites',{clear:s,dev:who});drawSites()};
+ const u=el('div');u.style.cssText='display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center';const z=el('button','','Block…');z.onclick=()=>toBlock(l[0][1]);z.hidden=!l[0][1];u.append(k,z,x);c.append(el('p','sub','Clearing deletes the records of this website'+(dev?' for this device only':'')+'. Data totals stay. It comes back if it is used again.'),u);box.replaceChildren(c)}
+const list=l=>l.length<3?l.join(' and '):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+function toBlock(what){const f=$('fblock').elements;setTab('blocking');f.what.value=what;f.dev.value=dev&&canLimit(dev)?dev:'*';scrollTo(0,0)}
+function toNet(d){setTab('blocking');const f=$('fnet').elements,r=D.internet[d]||{level:'off'};drawNet();f.dev.value=d;f.level.value=r.level;f.when.value=r.from?'hours':'';if(r.from){f.from.value=r.from;f.to.value=r.to}netHours();scrollTo(0,0)}
+const netHours=()=>{const f=$('fnet').elements;for(const k of['from','to']){f[k].parentNode.hidden=!f.when.value;f[k].required=!!f.when.value}};
+function drawNet(){const f=$('fnet').elements,v=f.dev.value,all=Object.keys(D.devices).filter(canLimit).sort((a,b)=>D.devices[b].seen-D.devices[a].seen),box=$('netList'),have=all.filter(d=>D.internet[d]||D.limited[d]?.Internet);$('net').hidden=!D.internet;if(!D.internet)return;
+ f.dev.replaceChildren(...all.map(d=>new Option(name(d),d)));if(all.includes(v))f.dev.value=v;if(!f.level.options.length)f.level.append(new Option('Off','off'),...D.speeds.map(s=>new Option(netName(s),s)));
+ box.replaceChildren(...have.map(d=>{const r=D.internet[d],row=el('div','blk'),t=el('div'),e=el('button','','Change'),u=el('button','','Back to normal');t.append(el('b','',name(d)),el('div','',r?netName(r.level)+', '+netWhen(r):'Normal'),el('p','sub',netState(d)));
+  e.onclick=()=>toNet(d);u.onclick=async()=>{u.blur();u.disabled=true;await post('/api/internet',{dev:d,level:''});setTimeout(()=>load(true),12e3)};u.setAttribute('aria-label','Back to normal for '+name(d));e.setAttribute('aria-label','Change '+name(d));row.append(t,...(r?[e,u]:[]));return row}))}
+$('fnet').elements.when.onchange=netHours;
+$('fnet').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,h=f.when.value;document.activeElement.blur();await post('/api/internet',{dev:f.dev.value,level:f.level.value,...(h?{from:f.from.value,to:f.to.value,zone:Intl.DateTimeFormat().resolvedOptions().timeZone}:{})});setTimeout(()=>load(true),12e3)};
+function drawBlocking(){drawNet();const s=$('fblock').elements.dev,v=s.value||'*',all=Object.keys(D.devices).filter(canLimit).sort((a,b)=>D.devices[b].seen-D.devices[a].seen);
+ s.replaceChildren(new Option('Every device','*'),...all.map(d=>new Option(name(d),d)));s.value=all.includes(v)?v:'*';if(!B)return;
+ $('blockNames').replaceChildren(...[...B.apps,...B.sites].map(a=>new Option(a)));const box=$('blocked'),rules=Object.entries(B.rules).sort((a,b)=>a[0].localeCompare(b[0]));box.replaceChildren();
+ for(const[what,r]of rules){const every=!!r['*'],shut=d=>r[d]??every,open=all.filter(d=>!shut(d)),on=all.filter(shut),n=B.refused.filter(x=>x[0]===what),row=el('div','blk'),t=el('div'),c=el('select');
+  const say=(dev,on)=>post('/api/block',{what,dev,on});t.append(el('b','',what),el('div','',every?'Every device'+(open.length?', except '+list(open.map(name)):''):list(on.map(name))||'A device that is no longer known'));
+  t.append(el('p','sub',n.length?`Stopped ${n.reduce((a,x)=>a+x[2],0).toLocaleString()} connections, last ${stamp(Math.max(...n.map(x=>x[3])))} on ${name(n.sort((a,b)=>b[3]-a[3])[0][1])}`:'Nothing had to be stopped yet'));
+  c.setAttribute('aria-label','Change '+what);c.dataset.limit='block';c.append(new Option('Change…',''),...on.map(d=>new Option('Unblock on '+name(d),'0'+d)),...open.map(d=>new Option('Block on '+name(d),'1'+d)),...(every&&!open.length?[]:[new Option('Block on every device','1*')]));
+  c.onchange=()=>{const x=c.value;c.blur();if(x)say(x.slice(1),x[0]==='1')};const u=el('button','','Unblock');u.setAttribute('aria-label','Unblock '+what+' everywhere');u.onclick=()=>{u.blur();say('*',false)};row.append(t,c,u);box.append(row)}
+ if(!rules.length)box.append(nothing('Nothing is blocked here.'));
+ if(B.whole.length)box.append(el('p','sub',`Also closed for everyone in the server's network settings: ${B.whole.join(', ')}. Undo it there with whole-house.sh.`))}
+$('fblock').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,what=f.what.value,d=f.dev.value;document.activeElement.blur();await post('/api/block',{what,dev:d,on:true});if($('state').textContent==='Saved.')f.what.value=''};
+$('sfind').oninput=$('sads').onchange=drawSites;
+let sure=false;$('siteSwitch').onclick=async()=>{if(!W)return;if(W.on&&!sure){sure=true;return drawSettings()}sure=false;await post('/api/sites',{on:!W.on})};
+function drawSettings(){$('siteSwitch').textContent=!W?'Loading…':!W.on?'Start recording websites':sure?'Click again to delete all recorded websites':'Stop, and delete the recorded websites';const f=$('fallow'),s=L.settings||{};if(!f.contains(document.activeElement)){f.allowance.value=s.allowance||'';f.renew.value=s.renew||'';f.used.value=''}
+ if(!$('names').contains(document.activeElement))$('names').replaceChildren(...Object.entries(D.devices).sort((a,b)=>b[1].seen-a[1].seen).map(([k,x])=>{const f=el('form','line'),l=el('label','',`${x.host||'No automatic name'} · ${x.ip}`),i=el('input');i.value=x.name;i.maxLength=40;i.placeholder=x.host||'Living room TV';i.style.width='260px';l.append(i);f.append(l,el('button','','Save'));
+  f.onsubmit=e=>{e.preventDefault();i.blur();document.activeElement.blur();post('/api/name',{dev:k,name:i.value})};return f}))}
+$('fallow').onsubmit=e=>{e.preventDefault();const f=e.target;document.activeElement.blur();post('/api/settings',{allowance:f.allowance.value,renew:f.renew.value,used:f.used.value})};
+
+function draw(){const s=$('device');if(document.activeElement!==s)s.replaceChildren(new Option('All devices',''),...Object.keys(D.devices).map(d=>new Option(name(d),d)));s.value=dev;
+ $('clear').hidden=!svc||tab==='apps';$('clear').textContent=svc+'  ×';$('oneday').hidden=period!=='day';$('oneday').textContent=picked?dayName(picked)+'  ×':'';
+ ({overview:()=>drawOverview(chosen()),devices:drawDevices,patterns:()=>drawPatterns(chosen()),apps:drawApps,websites:drawSites,blocking:drawBlocking,settings:drawSettings})[tab]()}
+let ask=0;async function load(quiet){const n=++ask,f=t=>Math.floor(t/H),c=t=>Math.ceil(t/H),[a,b]=range(),[p,q]=before();try{
+ const get=async u=>{const r=await fetch(u),j=await r.json();if(!r.ok)throw Error(j.error);return j},r=await Promise.all([get(`/api/data?from=${f(a)}&to=${c(b)}&pfrom=${f(p)}&pto=${f(q)}&app=${encodeURIComponent(svc)}`),get('/api/days?offset='+-new Date().getTimezoneOffset()),N?0:get('/api/live'),tab!=='apps'?0:svc?get(`/api/app?from=${f(a)}&to=${c(b)}&pfrom=${f(p)}&pto=${f(q)}&app=${encodeURIComponent(svc)}`):get(`/api/apps?from=${f(a)}&to=${c(b)}`),tab==='websites'||tab==='settings'?get(`/api/sites?from=${f(a)}&to=${c(b)}`):0,tab==='blocking'?get('/api/blocks'):0]);
+ if(n!==ask)return;D=r[0];L=r[1];if(r[2])N=r[2];if(r[3])A=r[3];if(r[4])W=r[4];if(r[5])B=r[5];if(!document.activeElement?.dataset?.limit)draw();if(!quiet)$('state').textContent=D.first!=null?`Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. Recording since ${new Date(D.first*H).toLocaleDateString([],{day:'numeric',month:'short'})}.`:'Nothing recorded yet.'}
+ catch(e){if(n===ask)$('state').textContent='Could not load the data: '+e.message}}
+async function pulse(){try{const r=await fetch('/api/live');if(r.ok){N=await r.json();drawNow()}}catch{}}
+for(const k in TABS){const b=el('button','',TABS[k]);b.dataset.k=k;b.setAttribute('role','tab');b.onclick=()=>setTab(k);$('tabs').append(b)}
+for(const k in P){const b=el('button','',P[k]);b.dataset.k=k;b.setAttribute('aria-pressed',k===period);b.onclick=()=>setPeriod(k);$('periods').append(b)}
+$('device').onchange=e=>{dev=e.target.value;draw()};$('clear').onclick=$('back').onclick=()=>setSvc('');$('full').onclick=()=>{setTab('apps');scrollTo(0,0)};$('oneday').onclick=()=>setPeriod('today');$('oneBlock').onclick=()=>toBlock(svc);$('oneSites').onclick=()=>{setTab('websites');scrollTo(0,0)};
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>D&&draw(),150)});
+setTab('overview');load();setInterval(()=>document.hidden||load(),60000);setInterval(()=>document.hidden||tab!=='overview'||pulse(),10000);
+</script></body></html>
